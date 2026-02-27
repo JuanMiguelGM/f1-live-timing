@@ -1,0 +1,63 @@
+<% content_for(:title) { "#{@season&.year || 'Season'} Calendar | F1 Live Timing" } %>
+
+<div class="p-6 max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-white">
+      <%= @season&.year %> F1 Calendar
+    </h1>
+    <% if @season %>
+      <span class="text-gray-500 text-sm">
+        <%= @races.size %> Grand<%= @races.size == 1 ? '' : 's' %> Prix
+      </span>
+    <% end %>
+  </div>
+
+  <% if @races.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @races.each do |race| %>
+        <% race_status = race_time_status(race) %>
+        <%= link_to race_path(race),
+            class: "block bg-gray-900 border rounded-lg p-4 transition-colors #{race_status == :past ? 'border-gray-800/50 opacity-75 hover:opacity-100 hover:border-gray-600' : 'border-gray-800 hover:border-gray-600'}" do %>
+
+          <div class="flex items-start justify-between mb-2">
+            <h2 class="text-white font-bold"><%= race.name %></h2>
+            <span class="text-gray-500 text-xs"><%= race.circuit&.country %></span>
+          </div>
+
+          <p class="text-gray-400 text-sm mb-3"><%= race.circuit&.name %></p>
+
+          <div class="flex items-center justify-between">
+            <span class="text-gray-500 text-xs">
+              <% if race.start_date %>
+                <%= race.start_date.strftime("%b %d") %>
+                <% if race.end_date && race.end_date != race.start_date %>
+                  - <%= race.end_date.strftime("%b %d") %>
+                <% end %>
+              <% end %>
+            </span>
+
+            <% if race_status == :past %>
+              <span class="text-gray-600 text-xs uppercase">Completed</span>
+            <% elsif race_status == :live %>
+              <span class="text-green-400 text-xs uppercase font-bold animate-pulse">Live</span>
+            <% else %>
+              <span class="text-yellow-400 text-xs uppercase">Upcoming</span>
+            <% end %>
+          </div>
+
+          <% winner = race_winner(race) %>
+          <% if winner %>
+            <div class="mt-3 pt-3 border-t border-gray-800/50 flex items-center gap-2">
+              <%= team_color_dot(winner.driver.team) %>
+              <span class="text-gray-400 text-xs">
+                Winner: <span class="text-white font-bold"><%= winner.driver.name_acronym %></span>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-500">No race data available. Run <code class="text-gray-400">rake openf1:sync_season</code> to sync.</p>
+  <% end %>
+</div>

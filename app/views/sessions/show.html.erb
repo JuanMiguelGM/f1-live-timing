@@ -1,0 +1,18 @@
+<% content_for(:title) { "#{@session.session_type} - #{@race.name} | F1 Live Timing" } %>
+
+<div class="flex h-full" data-controller="timing-tower track-map live-session"
+     data-timing-tower-session-id-value="<%= @session.id %>"
+     data-track-map-session-id-value="<%= @session.id %>"
+     data-live-session-session-id-value="<%= @session.id %>"
+     data-live-session-live-value="<%= @session.status == 'live' %>">
+
+  <%# Left: Track Map (60%) %>
+  <div class="w-3/5 p-4 overflow-hidden relative" data-track-map-target="container">
+    <%= render "shared/track_map", session: @session, car_positions: @car_positions %>
+  </div>
+
+  <%# Right: Timing Tower (40%) %>
+  <div class="w-2/5 border-l border-gray-800 overflow-y-auto" data-timing-tower-target="container">
+    <%= render "shared/timing_tower", timing_entries: @timing_entries %>
+  </div>
+</div>
