@@ -38,9 +38,10 @@ class OpenF1Client
     get('/position', **params)
   end
 
-  def locations(session_key:, driver_number: nil)
+  def locations(session_key:, driver_number: nil, **filters)
     params = { session_key: session_key }
     params[:driver_number] = driver_number if driver_number
+    params.merge!(filters)
     get('/location', **params)
   end
 

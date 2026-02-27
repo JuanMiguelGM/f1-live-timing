@@ -34,6 +34,25 @@ namespace :openf1 do
     puts "Done! #{session.timing_entries.count} timing entries."
   end
 
+  desc 'Rebuild track map SVGs for all circuits from bundled seed data'
+  task rebuild_tracks: :environment do
+    puts "Rebuilding track maps for #{Circuit.count} circuits from seed data..."
+
+    Circuit.update_all(track_coordinates_json: nil, svg_data: nil)
+
+    TrackMapBuilder.rebuild_all_from_seed do |status, circuit, reason|
+      case status
+      when :ok
+        puts "  [OK]   #{circuit.name}"
+      when :skip
+        puts "  [SKIP] #{circuit.name} — #{reason}"
+      end
+    end
+
+    built = Circuit.where.not(svg_data: nil).count
+    puts "Done! #{built}/#{Circuit.count} circuits rebuilt."
+  end
+
   desc 'Sync car positions for a given session'
   task :sync_positions, [:session_key] => :environment do |_t, args|
     session = Session.find_by!(api_session_key: args[:session_key].to_i)
