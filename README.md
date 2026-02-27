@@ -1,23 +1,24 @@
-# F1 Live Timing Board
+# README
 
-Real-time Formula 1 timing dashboard with a live track map showing car positions during sessions.
+This README would normally document whatever steps are necessary to get the
+application up and running.
 
-Built with Ruby on Rails, ActionCable, SQLite, and Tailwind CSS.
+Things you may want to cover:
 
-## Status
+* Ruby version
 
-Project initialization — not yet scaffolded.
+* System dependencies
 
-## Setup
+* Configuration
 
-```bash
-bin/setup
-bin/dev
-```
+* Database creation
 
-## Testing
+* Database initialization
 
-```bash
-bundle exec rspec
-bundle exec rubocop
-```
+* How to run the test suite
+
+* Services (job queues, cache servers, search engines, etc.)
+
+* Deployment instructions
+
+* ...

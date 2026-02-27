@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+require 'net/http'
+require 'json'
+
+class OpenF1Client
+  BASE_URL = 'https://api.openf1.org/v1'
+
+  class ApiError < StandardError; end
+
+  def meetings(year:)
+    get('/meetings', year: year)
+  end
+
+  def sessions(meeting_key:)
+    get('/sessions', meeting_key: meeting_key)
+  end
+
+  def drivers(session_key:)
+    get('/drivers', session_key: session_key)
+  end
+
+  def laps(session_key:, driver_number: nil)
+    params = { session_key: session_key }
+    params[:driver_number] = driver_number if driver_number
+    get('/laps', **params)
+  end
+
+  def stints(session_key:, driver_number: nil)
+    params = { session_key: session_key }
+    params[:driver_number] = driver_number if driver_number
+    get('/stints', **params)
+  end
+
+  def positions(session_key:, driver_number: nil)
+    params = { session_key: session_key }
+    params[:driver_number] = driver_number if driver_number
+    get('/position', **params)
+  end
+
+  def locations(session_key:, driver_number: nil)
+    params = { session_key: session_key }
+    params[:driver_number] = driver_number if driver_number
+    get('/location', **params)
+  end
+
+  private
+
+  def get(path, **params)
+    uri = URI("#{BASE_URL}#{path}")
+    uri.query = URI.encode_www_form(params) unless params.empty?
+
+    response = Net::HTTP.get_response(uri)
+
+    raise ApiError, "OpenF1 API error: #{response.code} for #{path}" unless response.is_a?(Net::HTTPSuccess)
+
+    JSON.parse(response.body)
+  end
+end
