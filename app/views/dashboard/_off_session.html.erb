@@ -36,7 +36,7 @@
           </div>
 
           <p class="text-gray-500 text-xs">
-            <%= next_session.start_date.strftime("%A, %B %d %Y at %H:%M UTC") %>
+            <%= local_time(next_session.start_date, format: :full) %>
           </p>
         <% end %>
       </div>

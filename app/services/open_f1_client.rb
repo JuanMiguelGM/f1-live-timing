@@ -62,10 +62,19 @@ class OpenF1Client
     uri = URI("#{BASE_URL}#{path}")
     uri.query = URI.encode_www_form(params) unless params.empty?
 
-    response = Net::HTTP.get_response(uri)
+    retries = 0
+    loop do
+      response = Net::HTTP.get_response(uri)
 
-    raise ApiError, "OpenF1 API error: #{response.code} for #{path}" unless response.is_a?(Net::HTTPSuccess)
+      if response.code == '429' && retries < 5
+        retries += 1
+        sleep(3 * retries)
+        next
+      end
 
-    JSON.parse(response.body)
+      raise ApiError, "OpenF1 API error: #{response.code} for #{path}" unless response.is_a?(Net::HTTPSuccess)
+
+      return JSON.parse(response.body)
+    end
   end
 end

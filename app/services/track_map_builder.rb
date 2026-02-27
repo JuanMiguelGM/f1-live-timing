@@ -63,8 +63,8 @@ class TrackMapBuilder
 
     coordinates.map do |c|
       {
-        x: padding + ((c[:x] - bounds[:min_x]) / scale * view_size),
-        y: padding + ((c[:y] - bounds[:min_y]) / scale * view_size)
+        x: padding + ((c[:x] - bounds[:min_x]).to_f / scale * view_size),
+        y: padding + ((c[:y] - bounds[:min_y]).to_f / scale * view_size)
       }
     end
   end

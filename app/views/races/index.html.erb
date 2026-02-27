@@ -29,9 +29,9 @@
           <div class="flex items-center justify-between">
             <span class="text-gray-500 text-xs">
               <% if race.start_date %>
-                <%= race.start_date.strftime("%b %d") %>
+                <%= local_time(race.start_date, format: :short_date) %>
                 <% if race.end_date && race.end_date != race.start_date %>
-                  - <%= race.end_date.strftime("%b %d") %>
+                  - <%= local_time(race.end_date, format: :short_date) %>
                 <% end %>
               <% end %>
             </span>

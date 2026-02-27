@@ -1,6 +1,6 @@
 <div class="flex items-start gap-2 py-0.5 text-xs race-control-msg">
   <span class="text-gray-600 whitespace-nowrap shrink-0">
-    <%= message.recorded_at&.strftime("%H:%M:%S") %>
+    <%= local_time(message.recorded_at, format: :time) %>
   </span>
   <% if message.flag.present? %>
     <span class="font-bold shrink-0 <%= flag_message_class(message.flag) %>">

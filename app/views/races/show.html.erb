@@ -9,7 +9,7 @@
   <p class="text-gray-400 text-sm mb-6">
     <%= @race.circuit&.name %>, <%= @race.circuit&.country %>
     <% if @race.start_date %>
-      &middot; <%= @race.start_date.strftime("%B %d, %Y") %>
+      &middot; <%= local_time(@race.start_date, format: :date) %>
     <% end %>
   </p>
 
@@ -23,7 +23,7 @@
                 <span class="text-white font-bold"><%= session.session_type %></span>
                 <% if session.start_date %>
                   <span class="text-gray-500 text-sm ml-2">
-                    <%= session.start_date.strftime("%a %b %d, %H:%M") %>
+                    <%= local_time(session.start_date, format: :day_time) %>
                   </span>
                 <% end %>
               </div>

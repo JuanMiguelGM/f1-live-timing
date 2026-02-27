@@ -16,7 +16,8 @@ module Sync
     private
 
     def sync_positions_and_intervals(session, drivers)
-      api_positions = @client.positions(session_key: session.api_session_key)
+      api_positions = fetch_or_skip { @client.positions(session_key: session.api_session_key) }
+      return if api_positions.nil?
 
       latest_positions = {}
       api_positions.each do |pos|
@@ -38,8 +39,8 @@ module Sync
       all_entries = TimingEntry.where(session: session).to_a
 
       drivers.each_value do |driver|
-        api_laps = @client.laps(session_key: session.api_session_key, driver_number: driver.number)
-        next if api_laps.empty?
+        api_laps = fetch_or_skip { @client.laps(session_key: session.api_session_key, driver_number: driver.number) }
+        next if api_laps.blank?
 
         latest_lap = api_laps.last
         best_lap = api_laps.min_by { |l| l['lap_duration'] || Float::INFINITY }
@@ -60,8 +61,10 @@ module Sync
 
     def sync_stints(session, drivers)
       drivers.each_value do |driver|
-        api_stints = @client.stints(session_key: session.api_session_key, driver_number: driver.number)
-        next if api_stints.empty?
+        api_stints = fetch_or_skip do
+          @client.stints(session_key: session.api_session_key, driver_number: driver.number)
+        end
+        next if api_stints.blank?
 
         latest_stint = api_stints.last
         entry = find_or_init_entry(session, driver)
@@ -113,6 +116,12 @@ module Sync
       return nil if time_str.blank?
 
       time_str.to_f
+    end
+
+    def fetch_or_skip
+      yield
+    rescue OpenF1Client::ApiError
+      nil
     end
   end
 end
