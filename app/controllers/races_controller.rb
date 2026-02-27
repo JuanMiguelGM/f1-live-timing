@@ -12,6 +12,6 @@ class RacesController < ApplicationController
 
   def show
     @race = Race.includes(:circuit, sessions: { timing_entries: { driver: :team } }).find(params[:id])
-    @sessions = @race.sessions.order(:start_date)
+    @sessions = @race.sessions.sort_by { |s| s.start_date || Time.zone.at(0) }
   end
 end

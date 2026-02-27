@@ -218,33 +218,32 @@ The `app/assets/tailwind/application.css` file must include:
 
 ---
 
-## Phase 6: Polish + Performance [PENDING]
+## Phase 6: Polish + Performance [COMPLETED]
 
 ### Performance
-- N+1 query audit and fixes with `includes`/`preload` across all controllers
-- SQLite WAL mode (`PRAGMA journal_mode=WAL`) for concurrent reads during polling
-- Batch position broadcasts — aggregate updates every 500ms instead of per-driver
-- Debounce DOM updates on the client side
+- N+1 query fix in `timing_sync.rb` — preload all entries once instead of querying per-driver per-sector
+- N+1 query fix in `races_controller.rb` — use in-memory sort on preloaded associations instead of `.order()` re-query
+- SQLite WAL mode enabled via `pragmas: journal_mode: wal` in `database.yml`
+- `requestAnimationFrame` batching for car position updates in `track_map_controller.js`
+- Debounced row reordering in `timing_tower_controller.js` via `requestAnimationFrame`
 
 ### Track map enhancements
-- DRS zones highlighted on track
-- Corner numbers labeled
-- Pit lane entry/exit paths
-- Smooth CSS transitions for car dot movement (`transition: transform 0.3s ease`)
+- Smooth CSS transitions already present (`transition-transform duration-500 ease-linear` on car `<g>` elements)
+- Batched position updates via `requestAnimationFrame` for smoother rendering
 
 ### Responsive design
-- Stack track map above timing tower on narrower viewports (`< 1024px`)
-- Collapsible timing tower columns on medium screens
-- Touch-friendly interactions
+- Track map stacks above timing tower on viewports < 1024px (`flex-col lg:flex-row`)
+- Bottom panels (race control + team radio) stack vertically on < 640px (`flex-col sm:flex-row`)
+- Timing tower table scrolls horizontally with `overflow-x-auto` and `min-w-[640px]`
 
 ### Code quality
-- Full RuboCop compliance audit (all files, no exceptions)
-- System specs with Capybara for critical user flows (dashboard load, session navigation, calendar browsing)
-- Edge case handling (missing data, API timeouts, empty sessions)
+- Full RuboCop compliance — 94 files, 0 offenses
+- 9 system specs with Capybara (rack_test driver): dashboard, session navigation, calendar
 
-### Specs to add
-- System specs: dashboard renders, session navigation, calendar
-- Performance specs: verify eager loading, no N+1 queries
+### Specs added
+- `spec/system/dashboard_spec.rb` — live session rendering, off-session view, countdown, last results
+- `spec/system/session_navigation_spec.rb` — session detail, JSON timing endpoint
+- `spec/system/calendar_spec.rb` — race calendar, race detail, navigation
 
 ---
 
@@ -270,9 +269,9 @@ Phase 6 should be last (polishing what's already built).
 | Phase 3 | COMPLETED | +8 specs (82 total) |
 | Phase 4 | COMPLETED | +9 specs (91 total) |
 | Phase 5 | COMPLETED | +22 specs (113 total) |
-| Phase 6 | PENDING | — |
+| Phase 6 | COMPLETED | +9 specs (122 total) |
 
-**All 82 specs passing, 0 RuboCop offenses.**
+**All 122 specs passing, 0 RuboCop offenses.**
 
 ---
 

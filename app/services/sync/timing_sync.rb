@@ -35,6 +35,8 @@ module Sync
     end
 
     def sync_laps(session, drivers)
+      all_entries = TimingEntry.where(session: session).to_a
+
       drivers.each_value do |driver|
         api_laps = @client.laps(session_key: session.api_session_key, driver_number: driver.number)
         next if api_laps.empty?
@@ -51,7 +53,7 @@ module Sync
           sector_3_time: format_duration(latest_lap['duration_sector_3']),
           speed_trap: latest_lap['st_speed']
         )
-        compute_personal_and_session_bests(entry, api_laps, session)
+        compute_personal_and_session_bests(entry, api_laps, all_entries)
         entry.save!
       end
     end
@@ -82,13 +84,13 @@ module Sync
       age_at_start + [laps_in_stint, 0].max
     end
 
-    def compute_personal_and_session_bests(entry, driver_laps, session)
-      all_entries = TimingEntry.where(session: session).where.not(driver: entry.driver)
+    def compute_personal_and_session_bests(entry, driver_laps, all_entries)
+      other_entries = all_entries.reject { |e| e.driver_id == entry.driver_id }
 
       (1..3).each do |sector|
         current = parse_sector(entry.send(:"sector_#{sector}_time"))
         driver_best = driver_laps.filter_map { |l| l["duration_sector_#{sector}"] }.min
-        session_best = all_entries.filter_map { |e| parse_sector(e.send(:"sector_#{sector}_time")) }.min
+        session_best = other_entries.filter_map { |e| parse_sector(e.send(:"sector_#{sector}_time")) }.min
 
         entry.send(:"sector_#{sector}_pb=", current.present? && driver_best.present? && current <= driver_best)
         entry.send(:"sector_#{sector}_sb=", current.present? && (session_best.nil? || current <= session_best))

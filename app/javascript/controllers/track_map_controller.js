@@ -5,17 +5,29 @@ export default class extends Controller {
   static values = { sessionId: Number }
 
   connect() {
-    // Track map is server-rendered with initial positions.
-    // Real-time updates will be added in Phase 3 via ActionCable.
+    this.pendingUpdates = new Map()
+    this.flushScheduled = false
   }
 
-  // Called from ActionCable subscription in Phase 3
   updateCarPosition(data) {
-    const car = this.carTargets.find(
-      el => el.dataset.driverNumber === String(data.driver_number)
-    )
-    if (!car) return
+    this.pendingUpdates.set(String(data.driver_number), data)
 
-    car.setAttribute("transform", `translate(${data.x.toFixed(1)}, ${data.y.toFixed(1)})`)
+    if (!this.flushScheduled) {
+      this.flushScheduled = true
+      requestAnimationFrame(() => this.flushUpdates())
+    }
+  }
+
+  flushUpdates() {
+    this.pendingUpdates.forEach((data, driverNumber) => {
+      const car = this.carTargets.find(
+        el => el.dataset.driverNumber === driverNumber
+      )
+      if (!car) return
+      car.setAttribute("transform", `translate(${data.x.toFixed(1)}, ${data.y.toFixed(1)})`)
+    })
+
+    this.pendingUpdates.clear()
+    this.flushScheduled = false
   }
 }

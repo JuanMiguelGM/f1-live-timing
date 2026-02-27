@@ -6,24 +6,24 @@
      data-live-session-session-id-value="<%= @session.id %>"
      data-live-session-live-value="<%= @session.status == 'live' %>">
 
-  <div class="flex grow overflow-hidden">
-    <%# Left: Track Map (60%) %>
-    <div class="w-3/5 p-4 overflow-hidden relative" data-track-map-target="container">
+  <div class="flex flex-col lg:flex-row grow overflow-hidden">
+    <%# Track Map %>
+    <div class="h-64 lg:h-auto lg:w-3/5 p-4 overflow-hidden relative" data-track-map-target="container">
       <%= render "shared/track_map", session: @session, car_positions: @car_positions %>
     </div>
 
-    <%# Right: Timing Tower (40%) %>
-    <div class="w-2/5 border-l border-gray-800 overflow-y-auto" data-timing-tower-target="container">
+    <%# Timing Tower %>
+    <div class="lg:w-2/5 border-t lg:border-t-0 lg:border-l border-gray-800 overflow-y-auto" data-timing-tower-target="container">
       <%= render "shared/timing_tower", timing_entries: @timing_entries %>
     </div>
   </div>
 
   <%# Bottom panels %>
-  <div class="flex border-t border-gray-800 shrink-0">
-    <div class="w-1/2">
+  <div class="flex flex-col sm:flex-row border-t border-gray-800 shrink-0">
+    <div class="sm:w-1/2">
       <%= render "shared/race_control_feed", messages: @race_control_messages %>
     </div>
-    <div class="w-1/2 border-l border-gray-800">
+    <div class="sm:w-1/2 border-t sm:border-t-0 sm:border-l border-gray-800">
       <%= render "shared/team_radio_panel", radios: @team_radios %>
     </div>
   </div>

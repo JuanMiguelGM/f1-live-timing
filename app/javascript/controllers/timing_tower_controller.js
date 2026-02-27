@@ -7,6 +7,7 @@ export default class extends Controller {
   connect() {
     this.previousPositions = {}
     this.fastestLap = null
+    this.reorderPending = false
   }
 
   updateRow(data) {
@@ -29,6 +30,15 @@ export default class extends Controller {
 
     // Check for fastest lap
     this.checkFastestLap(row, data)
+
+    // Schedule a debounced reorder
+    if (!this.reorderPending) {
+      this.reorderPending = true
+      requestAnimationFrame(() => {
+        this.reorderRows()
+        this.reorderPending = false
+      })
+    }
   }
 
   reorderRows() {
