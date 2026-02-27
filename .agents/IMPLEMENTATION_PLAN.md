@@ -180,44 +180,41 @@ The `app/assets/tailwind/application.css` file must include:
 
 ---
 
-## Phase 5: Extras — Flags, Radio, Weather, Notifications [PENDING]
+## Phase 5: Extras — Flags, Radio, Weather, Notifications [COMPLETED]
 
 ### 3 new models + migrations
+- `RaceControlMessage` — session_id, category, flag, scope, sector, message, driver_number, lap_number, recorded_at. Scopes: by_time, flags_only. Index on (session_id, recorded_at).
+- `WeatherSnapshot` — session_id, air_temperature, track_temperature, humidity, pressure, wind_speed, wind_direction, rainfall, recorded_at. Scope: latest. Index on (session_id, recorded_at).
+- `TeamRadio` — session_id, driver_id, recording_url, recorded_at. Scope: by_time. Index on (session_id, recorded_at).
+- Session model updated with `has_many` for all three. Driver model updated with `has_many :team_radios`.
 
-| Model | Key fields | Relations |
-|-------|-----------|-----------|
-| **RaceControlMessage** | session_id, category, flag, scope, sector, message, recorded_at | belongs_to :session |
-| **WeatherSnapshot** | session_id, air_temp, track_temp, humidity, wind_speed, wind_direction, rainfall, recorded_at | belongs_to :session |
-| **TeamRadio** | session_id, driver_id, recording_url, recorded_at | belongs_to :session, :driver |
+### Sync services
+- `app/services/sync/race_control_sync.rb` — Syncs from `/race_control`, skips already-synced messages by recorded_at
+- `app/services/sync/weather_sync.rb` — Syncs latest from `/weather`, only creates if newer than existing
+- `app/services/sync/team_radio_sync.rb` — Syncs from `/team_radio`, matches drivers by number
+- `OpenF1Client` — Added `race_control`, `weather`, `team_radio` methods
 
-### Sync services to add
-- `app/services/sync/race_control_sync.rb` — Syncs race control messages from OpenF1 `/race_control` endpoint
-- `app/services/sync/weather_sync.rb` — Syncs weather data from OpenF1 `/weather` endpoint
-- `app/services/sync/team_radio_sync.rb` — Syncs team radio from OpenF1 `/team_radio` endpoint
+### LiveSessionPoller updates
+- Now polls race_control, weather, team_radio in addition to timing/positions
+- Broadcasts `:race_control_update` (with messages + current_flag), `:weather_update`, `:team_radio_update`
 
-### LiveSessionPoller additions
-- Poll race_control, weather, team_radio endpoints
-- Broadcast `:race_control_update`, `:weather_update`, `:team_radio_update` message types
+### UI components
+- **Flag banner** (`_flag_banner.html.erb` + `flag_controller.js`) — Color-coded banner for GREEN/YELLOW/RED/SC/VSC flags, hidden during green flag
+- **Race control feed** (`_race_control_feed.html.erb` + `race_control_controller.js`) — Timestamped scrollable panel, collapsible, auto-prepends new messages
+- **Weather strip** (`_weather_strip.html.erb` + `weather_controller.js`) — In navbar: air/track temps, humidity, wind, RAIN indicator
+- **Team radio panel** (`_team_radio_panel.html.erb` + `team_radio_controller.js`) — Collapsible panel with HTML5 audio players, NEW badge for unread
+- **Fastest lap** — Purple row highlight (`fastest-lap-row` CSS class), toast notification popup lasting 4s
+- **Position change arrows** — Green up / red down arrows with position delta, auto-remove after 5s
+- `TimingHelper` — Added `FLAG_CLASSES` hash and `flag_message_class` helper
 
-### UI additions
-- **Flag status banner** — Top of page, color changes (green/yellow/red/SC/VSC) based on race control messages
-- **Race control message feed** — Timestamped, scrollable panel showing race control decisions
-- **Fastest lap notification** — Toast/popup when a driver sets the fastest lap + purple row highlight in timing tower
-- **Position change animations** — Green up arrow / red down arrow when positions change
-- **Weather strip** — In top bar: air temp, track temp, humidity, wind, rain indicator
-- **Team radio panel** — Collapsible side panel with audio player for team radio recordings
-
-### Stimulus controllers to add
-- `flag_controller.js` — Updates flag banner based on race control data
-- `race_control_controller.js` — Appends messages to feed
-- `weather_controller.js` — Updates weather strip values
-- `team_radio_controller.js` — Manages audio playback panel
+### Layout changes
+- Dashboard and session views now use `flex-col` with bottom panel row (50/50 split: race control | team radio)
+- Flag banner inserted between navbar and main content
+- Weather strip added to navbar
 
 ### Specs
-- 3 model specs (RaceControlMessage, WeatherSnapshot, TeamRadio)
-- 3 factory files
-- 3 sync service specs
-- Request specs for new data in session JSON endpoints
+- 3 model specs, 3 factory files, 3 sync service specs
+- Updated LiveSessionPoller and SessionLifecycleManager specs for new API methods
 
 ---
 
@@ -272,7 +269,7 @@ Phase 6 should be last (polishing what's already built).
 | Phase 2 | COMPLETED | +22 specs (74 total) |
 | Phase 3 | COMPLETED | +8 specs (82 total) |
 | Phase 4 | COMPLETED | +9 specs (91 total) |
-| Phase 5 | PENDING | — |
+| Phase 5 | COMPLETED | +22 specs (113 total) |
 | Phase 6 | PENDING | — |
 
 **All 82 specs passing, 0 RuboCop offenses.**
