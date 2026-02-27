@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_27_173451) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_27_185015) do
   create_table "car_positions", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "driver_id", null: false
@@ -48,6 +48,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_173451) do
     t.index ["team_id"], name: "index_drivers_on_team_id"
   end
 
+  create_table "race_control_messages", force: :cascade do |t|
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.integer "driver_number"
+    t.string "flag"
+    t.integer "lap_number"
+    t.text "message"
+    t.datetime "recorded_at"
+    t.string "scope"
+    t.integer "sector"
+    t.integer "session_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["session_id", "recorded_at"], name: "index_race_control_messages_on_session_id_and_recorded_at"
+    t.index ["session_id"], name: "index_race_control_messages_on_session_id"
+  end
+
   create_table "races", force: :cascade do |t|
     t.integer "api_meeting_key"
     t.integer "circuit_id", null: false
@@ -81,6 +97,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_173451) do
     t.datetime "updated_at", null: false
     t.index ["api_session_key"], name: "index_sessions_on_api_session_key", unique: true
     t.index ["race_id"], name: "index_sessions_on_race_id"
+  end
+
+  create_table "team_radios", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "driver_id", null: false
+    t.datetime "recorded_at"
+    t.string "recording_url"
+    t.integer "session_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["driver_id"], name: "index_team_radios_on_driver_id"
+    t.index ["session_id", "recorded_at"], name: "index_team_radios_on_session_id_and_recorded_at"
+    t.index ["session_id"], name: "index_team_radios_on_session_id"
   end
 
   create_table "teams", force: :cascade do |t|
@@ -118,12 +146,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_27_173451) do
     t.index ["session_id"], name: "index_timing_entries_on_session_id"
   end
 
+  create_table "weather_snapshots", force: :cascade do |t|
+    t.float "air_temperature"
+    t.datetime "created_at", null: false
+    t.float "humidity"
+    t.float "pressure"
+    t.integer "rainfall"
+    t.datetime "recorded_at"
+    t.integer "session_id", null: false
+    t.float "track_temperature"
+    t.datetime "updated_at", null: false
+    t.integer "wind_direction"
+    t.float "wind_speed"
+    t.index ["session_id", "recorded_at"], name: "index_weather_snapshots_on_session_id_and_recorded_at"
+    t.index ["session_id"], name: "index_weather_snapshots_on_session_id"
+  end
+
   add_foreign_key "car_positions", "drivers"
   add_foreign_key "car_positions", "sessions"
   add_foreign_key "drivers", "teams"
+  add_foreign_key "race_control_messages", "sessions"
   add_foreign_key "races", "circuits"
   add_foreign_key "races", "seasons"
   add_foreign_key "sessions", "races"
+  add_foreign_key "team_radios", "drivers"
+  add_foreign_key "team_radios", "sessions"
   add_foreign_key "timing_entries", "drivers"
   add_foreign_key "timing_entries", "sessions"
+  add_foreign_key "weather_snapshots", "sessions"
 end

@@ -7,6 +7,9 @@ class SessionsController < ApplicationController
     @timing_entries = @session.timing_entries.includes(driver: :team).by_position
     @car_positions = @session.car_positions.includes(driver: :team)
     @race = @session.race
+    @weather = @session.weather_snapshots.latest.first
+    @race_control_messages = @session.race_control_messages.by_time.limit(20)
+    @team_radios = @session.team_radios.includes(driver: :team).by_time.limit(10)
   end
 
   def timing_data

@@ -35,6 +35,9 @@ Metrics/BlockLength:
     - "config/routes.rb"
     - "lib/tasks/**/*"
 
+Metrics/ClassLength:
+  Max: 150
+
 Metrics/MethodLength:
   Max: 20
 

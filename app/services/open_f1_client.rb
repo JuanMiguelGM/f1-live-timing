@@ -44,6 +44,18 @@ class OpenF1Client
     get('/location', **params)
   end
 
+  def race_control(session_key:)
+    get('/race_control', session_key: session_key)
+  end
+
+  def weather(session_key:)
+    get('/weather', session_key: session_key)
+  end
+
+  def team_radio(session_key:)
+    get('/team_radio', session_key: session_key)
+  end
+
   private
 
   def get(path, **params)

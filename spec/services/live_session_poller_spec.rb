@@ -16,7 +16,10 @@ RSpec.describe LiveSessionPoller do
       positions: [{ 'driver_number' => driver.number, 'position' => 1 }],
       laps: [],
       stints: [],
-      locations: [{ 'x' => 150.0, 'y' => 250.0, 'z' => 0.0, 'date' => '2024-03-01T15:00:00Z' }]
+      locations: [{ 'x' => 150.0, 'y' => 250.0, 'z' => 0.0, 'date' => '2024-03-01T15:00:00Z' }],
+      race_control: [],
+      weather: [],
+      team_radio: []
     )
   end
 
@@ -33,7 +36,7 @@ RSpec.describe LiveSessionPoller do
   end
 
   describe 'polling' do
-    it 'syncs timing data and broadcasts via ActionCable' do
+    it 'syncs all data types and broadcasts via ActionCable' do
       allow(SessionChannel).to receive(:broadcast_to)
 
       poller.send(:poll_and_broadcast)
@@ -43,6 +46,9 @@ RSpec.describe LiveSessionPoller do
       )
       expect(SessionChannel).to have_received(:broadcast_to).with(
         session, hash_including(type: :position_update)
+      )
+      expect(SessionChannel).to have_received(:broadcast_to).with(
+        session, hash_including(type: :race_control_update)
       )
     end
 

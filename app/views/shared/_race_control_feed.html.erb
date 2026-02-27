@@ -1,0 +1,17 @@
+<div data-controller="race-control" class="border-t border-gray-800 bg-gray-950">
+  <div class="flex items-center justify-between px-3 py-1.5 border-b border-gray-800/50">
+    <span class="text-gray-500 text-xs uppercase tracking-wider font-bold">Race Control</span>
+    <button data-action="click->race-control#toggle" data-race-control-target="toggleBtn"
+            class="text-gray-600 hover:text-gray-400 text-xs">Hide</button>
+  </div>
+
+  <div data-race-control-target="feed" class="max-h-32 overflow-y-auto px-3 py-1">
+    <% if defined?(messages) && messages&.any? %>
+      <% messages.each do |msg| %>
+        <%= render "shared/race_control_message", message: msg %>
+      <% end %>
+    <% else %>
+      <p class="text-gray-600 text-xs py-1">No race control messages yet.</p>
+    <% end %>
+  </div>
+</div>

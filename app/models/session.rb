@@ -5,6 +5,9 @@ class Session < ApplicationRecord
 
   has_many :timing_entries, dependent: :destroy
   has_many :car_positions, dependent: :destroy
+  has_many :race_control_messages, dependent: :destroy
+  has_many :weather_snapshots, dependent: :destroy
+  has_many :team_radios, dependent: :destroy
 
   validates :api_session_key, presence: true, uniqueness: true
   validates :session_type, presence: true

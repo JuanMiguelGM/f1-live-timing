@@ -63,4 +63,18 @@ module TimingHelper
     tag.span('', class: 'inline-block w-2 h-2 rounded-full mr-1',
                  style: "background-color: ##{team.colour}")
   end
+
+  FLAG_CLASSES = {
+    'GREEN' => 'text-green-400',
+    'YELLOW' => 'text-yellow-400',
+    'DOUBLE YELLOW' => 'text-yellow-400',
+    'RED' => 'text-red-500',
+    'CHEQUERED' => 'text-white',
+    'BLUE' => 'text-blue-400',
+    'BLACK AND WHITE' => 'text-gray-300'
+  }.freeze
+
+  def flag_message_class(flag)
+    FLAG_CLASSES[flag] || 'text-gray-400'
+  end
 end

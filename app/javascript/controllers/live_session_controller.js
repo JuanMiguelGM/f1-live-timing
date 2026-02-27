@@ -50,6 +50,15 @@ export default class extends Controller {
       case "position_update":
         this.dispatchPositionUpdate(data.positions)
         break
+      case "race_control_update":
+        this.dispatchRaceControlUpdate(data.messages, data.current_flag)
+        break
+      case "weather_update":
+        this.dispatchWeatherUpdate(data.weather)
+        break
+      case "team_radio_update":
+        this.dispatchTeamRadioUpdate(data.radios)
+        break
     }
   }
 
@@ -70,5 +79,40 @@ export default class extends Controller {
     if (!trackMap) return
 
     positions.forEach(pos => trackMap.updateCarPosition(pos))
+  }
+
+  dispatchRaceControlUpdate(messages, currentFlag) {
+    // Update flag banner
+    const flagController = this.findController(document.querySelector("[data-controller~='flag']"), "flag")
+    if (flagController) flagController.updateFlag(currentFlag)
+
+    // Update race control feed
+    const rcController = this.findController(
+      this.element.querySelector("[data-controller~='race-control']"), "race-control"
+    )
+    if (rcController && messages?.length) {
+      messages.slice().reverse().forEach(msg => rcController.addMessage(msg))
+    }
+  }
+
+  dispatchWeatherUpdate(weather) {
+    const weatherController = this.findController(
+      document.querySelector("[data-controller~='weather']"), "weather"
+    )
+    if (weatherController) weatherController.updateWeather(weather)
+  }
+
+  dispatchTeamRadioUpdate(radios) {
+    const radioController = this.findController(
+      this.element.querySelector("[data-controller~='team-radio']"), "team-radio"
+    )
+    if (radioController && radios?.length) {
+      radios.slice().reverse().forEach(radio => radioController.addRadio(radio))
+    }
+  }
+
+  findController(element, identifier) {
+    if (!element) return null
+    return this.application.getControllerForElementAndIdentifier(element, identifier)
   }
 }

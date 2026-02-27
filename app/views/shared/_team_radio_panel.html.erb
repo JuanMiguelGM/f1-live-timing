@@ -1,0 +1,26 @@
+<div data-controller="team-radio" class="border-t border-gray-800 bg-gray-950">
+  <div class="flex items-center justify-between px-3 py-1.5 border-b border-gray-800/50">
+    <span class="text-gray-500 text-xs uppercase tracking-wider font-bold">Team Radio</span>
+    <div class="flex items-center gap-2">
+      <span data-team-radio-target="badge" class="hidden bg-red-500 text-white text-[10px] px-1 py-0.5 rounded font-bold">NEW</span>
+      <button data-action="click->team-radio#toggle" data-team-radio-target="toggleBtn"
+              class="text-gray-600 hover:text-gray-400 text-xs">Hide</button>
+    </div>
+  </div>
+
+  <div data-team-radio-target="feed" class="max-h-32 overflow-y-auto px-3 py-1">
+    <% if defined?(radios) && radios&.any? %>
+      <% radios.each do |radio| %>
+        <div class="flex items-center gap-2 py-1 text-xs">
+          <span class="text-gray-600 shrink-0"><%= radio.recorded_at&.strftime("%H:%M:%S") %></span>
+          <span class="font-bold" style="color: #<%= radio.driver.team.colour %>"><%= radio.driver.name_acronym %></span>
+          <audio controls preload="none" class="h-6 grow" style="max-width: 200px">
+            <source src="<%= radio.recording_url %>" type="audio/mpeg">
+          </audio>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="text-gray-600 text-xs py-1">No team radio messages yet.</p>
+    <% end %>
+  </div>
+</div>

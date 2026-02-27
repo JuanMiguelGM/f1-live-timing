@@ -7,7 +7,10 @@ RSpec.describe SessionLifecycleManager do
   let(:manager) { described_class.new(client: client) }
 
   before do
-    allow(client).to receive_messages(positions: [], laps: [], stints: [], locations: [])
+    allow(client).to receive_messages(
+      positions: [], laps: [], stints: [], locations: [],
+      race_control: [], weather: [], team_radio: []
+    )
   end
 
   describe '#active_pollers' do

@@ -2,3 +2,9 @@
 @source "../../views";
 @source "../../helpers";
 @source "../../javascript";
+
+@layer components {
+  .fastest-lap-row {
+    background-color: oklch(71.4% 0.203 305.504 / 0.15);
+  }
+}

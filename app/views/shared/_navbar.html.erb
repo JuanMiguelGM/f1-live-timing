@@ -8,6 +8,8 @@
 
   <% if @session %>
     <div class="flex items-center gap-3 text-sm">
+      <%= render "shared/weather_strip", weather: @weather %>
+      <span class="text-gray-500">|</span>
       <span class="text-gray-400"><%= @session.race&.name %></span>
       <span class="text-gray-500">|</span>
       <span class="text-gray-300"><%= @session.session_type %></span>

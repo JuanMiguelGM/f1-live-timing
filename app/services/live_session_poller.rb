@@ -13,6 +13,9 @@ class LiveSessionPoller
     @client = client
     @timing_sync = Sync::TimingSync.new(client: @client)
     @positions_sync = Sync::PositionsSync.new(client: @client)
+    @race_control_sync = Sync::RaceControlSync.new(client: @client)
+    @weather_sync = Sync::WeatherSync.new(client: @client)
+    @team_radio_sync = Sync::TeamRadioSync.new(client: @client)
     @running = false
     @task = nil
   end
@@ -46,6 +49,9 @@ class LiveSessionPoller
   def poll_and_broadcast
     poll_timing
     poll_positions
+    poll_race_control
+    poll_weather
+    poll_team_radio
   rescue OpenF1Client::ApiError => e
     Rails.logger.warn "#{LOG_TAG} API error for session #{@session.id}: #{e.message}"
   rescue StandardError => e
@@ -97,6 +103,61 @@ class LiveSessionPoller
       x: car_pos.x,
       y: car_pos.y,
       z: car_pos.z
+    }
+  end
+
+  def poll_race_control
+    @race_control_sync.call(session: @session)
+    messages = @session.race_control_messages.by_time.limit(20)
+    latest_flag = @session.race_control_messages.flags_only.by_time.first
+    broadcast(:race_control_update,
+              messages: messages.map { |m| race_control_data(m) },
+              current_flag: latest_flag&.flag)
+  end
+
+  def poll_weather
+    @weather_sync.call(session: @session)
+    snapshot = @session.weather_snapshots.latest.first
+    return unless snapshot
+
+    broadcast(:weather_update, weather: weather_data(snapshot))
+  end
+
+  def poll_team_radio
+    @team_radio_sync.call(session: @session)
+    radios = @session.team_radios.includes(driver: :team).by_time.limit(10)
+    broadcast(:team_radio_update, radios: radios.map { |r| team_radio_data(r) })
+  end
+
+  def race_control_data(msg)
+    {
+      category: msg.category,
+      flag: msg.flag,
+      scope: msg.scope,
+      sector: msg.sector,
+      message: msg.message,
+      recorded_at: msg.recorded_at&.iso8601
+    }
+  end
+
+  def weather_data(snapshot)
+    {
+      air_temperature: snapshot.air_temperature,
+      track_temperature: snapshot.track_temperature,
+      humidity: snapshot.humidity,
+      wind_speed: snapshot.wind_speed,
+      wind_direction: snapshot.wind_direction,
+      rainfall: snapshot.rainfall
+    }
+  end
+
+  def team_radio_data(radio)
+    {
+      driver_number: radio.driver.number,
+      driver_acronym: radio.driver.name_acronym,
+      team_colour: radio.driver.team.colour,
+      recording_url: radio.recording_url,
+      recorded_at: radio.recorded_at&.iso8601
     }
   end
 end
